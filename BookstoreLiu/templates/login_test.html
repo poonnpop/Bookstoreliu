@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Login Test - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h4><i class="fas fa-flask"></i> Login Test Page</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Authentication Status</h5>
+                        <p><strong>Current User:</strong> 
+                            {% if current_user.is_authenticated %}
+                                {{ current_user.username }} ({{ current_user.role }})
+                            {% else %}
+                                Not logged in
+                            {% endif %}
+                        </p>
+                        <p><strong>Authentication:</strong> 
+                            <span class="badge bg-{{ 'success' if current_user.is_authenticated else 'warning' }}">
+                                {{ 'Authenticated' if current_user.is_authenticated else 'Not Authenticated' }}
+                            </span>
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Quick Actions</h6>
+                            <div class="d-grid gap-2">
+                                {% if not current_user.is_authenticated %}
+                                    <a href="{{ url_for('debug.auto_login') }}" class="btn btn-success">
+                                        <i class="fas fa-sign-in-alt"></i> Auto Login as Admin
+                                    </a>
+                                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                                        <i class="fas fa-sign-in-alt"></i> Manual Login
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('reports.dashboard') }}" class="btn btn-primary">
+                                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                                    </a>
+                                    <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6>Debug Information</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Session Active:</span>
+                                    <span class="badge bg-{{ 'success' if current_user.is_authenticated else 'secondary' }}">
+                                        {{ 'Yes' if current_user.is_authenticated else 'No' }}
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>User ID:</span>
+                                    <span>{{ current_user.id if current_user.is_authenticated else 'None' }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>User Role:</span>
+                                    <span>{{ current_user.role if current_user.is_authenticated else 'None' }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>System Links</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <a href="{{ url_for('debug.session_info') }}" class="btn btn-outline-info btn-sm w-100 mb-2">
+                                        Session Info
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{{ url_for('debug.test_db') }}" class="btn btn-outline-info btn-sm w-100 mb-2">
+                                        Test Database
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{{ url_for('debug.create_test_data') }}" class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                        Create Test Data
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{{ url_for('orders.index') }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                        View Orders
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

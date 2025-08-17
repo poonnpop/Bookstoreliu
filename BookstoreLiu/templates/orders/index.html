@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Orders - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-shopping-cart"></i> Orders</h1>
+        <a href="{{ url_for('orders.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Order
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" name="status" id="status">
+                        <option value="">All Statuses</option>
+                        <option value="pending" {{ 'selected' if status_filter == 'pending' }}>Pending</option>
+                        <option value="confirmed" {{ 'selected' if status_filter == 'confirmed' }}>Confirmed</option>
+                        <option value="shipped" {{ 'selected' if status_filter == 'shipped' }}>Shipped</option>
+                        <option value="delivered" {{ 'selected' if status_filter == 'delivered' }}>Delivered</option>
+                        <option value="cancelled" {{ 'selected' if status_filter == 'cancelled' }}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" name="search" id="search" 
+                           value="{{ search }}" placeholder="Order number, customer name, email...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i> Filter
+                        </button>
+                        <a href="{{ url_for('orders.export_csv') }}" class="btn btn-outline-success">
+                            <i class="fas fa-download"></i> Export
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Status</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Order Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders.items %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('orders.view', id=order.id) }}" class="text-decoration-none">
+                                    {{ order.order_number }}
+                                </a>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>{{ order.customer.name }}</strong><br>
+                                    <small class="text-muted">{{ order.customer.email }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'success' if order.status == 'confirmed' else 'primary' if order.status == 'shipped' else 'info' if order.status == 'delivered' else 'secondary' }}">
+                                    {{ order.status.title() }}
+                                </span>
+                            </td>
+                            <td>{{ order.order_items|length }} items</td>
+                            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>{{ order.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ url_for('orders.view', id=order.id) }}" class="btn btn-outline-primary" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('orders.edit', id=order.id) }}" class="btn btn-outline-secondary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if order.status == 'pending' %}
+                                    <form method="POST" action="{{ url_for('orders.confirm', id=order.id) }}" class="d-inline" 
+                                          onsubmit="return confirm('Confirm this order and deduct inventory?')">
+                                        <button type="submit" class="btn btn-outline-success" title="Confirm">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if orders.pages > 1 %}
+            <nav aria-label="Orders pagination">
+                <ul class="pagination justify-content-center">
+                    {% if orders.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('orders.index', page=orders.prev_num, status=status_filter, search=search) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for page_num in orders.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != orders.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('orders.index', page=page_num, status=status_filter, search=search) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if orders.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('orders.index', page=orders.next_num, status=status_filter, search=search) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+$(document).ready(function() {
+    $('#ordersTable').DataTable({
+        "order": [[ 5, "desc" ]], // Sort by order date descending
+        "pageLength": 25,
+        "columnDefs": [
+            { "orderable": false, "targets": 6 } // Disable sorting on Actions column
+        ]
+    });
+});
+</script>
+{% endblock %}

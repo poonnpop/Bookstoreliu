@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Import Inventory - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-upload"></i> Import Inventory</h1>
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Inventory
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-csv"></i> Upload CSV/Excel File</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select File</label>
+                            <input type="file" class="form-control" name="file" id="file" 
+                                   accept=".csv,.xlsx,.xls" required>
+                            <div class="form-text">
+                                Accepted formats: CSV, Excel (.xlsx, .xls)
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Import Products
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Import Instructions</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Required Columns:</strong></p>
+                    <ul class="small">
+                        <li><code>sku</code> - Unique product identifier</li>
+                        <li><code>name</code> - Product name</li>
+                        <li><code>price</code> - Product price</li>
+                        <li><code>stock_quantity</code> - Current stock</li>
+                    </ul>
+                    
+                    <p><strong>Optional Columns:</strong></p>
+                    <ul class="small">
+                        <li><code>description</code> - Product description</li>
+                        <li><code>category</code> - Product category</li>
+                        <li><code>author</code> - Book author</li>
+                        <li><code>publisher</code> - Publisher name</li>
+                        <li><code>isbn</code> - ISBN number</li>
+                        <li><code>low_stock_threshold</code> - Low stock alert level</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-download"></i> Sample Files</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('inventory.export_csv') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download"></i> Download Current Inventory
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadSample()">
+                            <i class="fas fa-file-csv"></i> Download Sample CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-table"></i> Sample CSV Format</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>sku</th>
+                                    <th>name</th>
+                                    <th>description</th>
+                                    <th>price</th>
+                                    <th>stock_quantity</th>
+                                    <th>low_stock_threshold</th>
+                                    <th>category</th>
+                                    <th>author</th>
+                                    <th>publisher</th>
+                                    <th>isbn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>BOOK001</td>
+                                    <td>The Great Gatsby</td>
+                                    <td>Classic American novel</td>
+                                    <td>12.99</td>
+                                    <td>50</td>
+                                    <td>10</td>
+                                    <td>Fiction</td>
+                                    <td>F. Scott Fitzgerald</td>
+                                    <td>Scribner</td>
+                                    <td>978-0-7432-7356-5</td>
+                                </tr>
+                                <tr>
+                                    <td>BOOK002</td>
+                                    <td>Python Programming</td>
+                                    <td>Learn Python from scratch</td>
+                                    <td>29.99</td>
+                                    <td>25</td>
+                                    <td>5</td>
+                                    <td>Programming</td>
+                                    <td>John Smith</td>
+                                    <td>Tech Books Inc</td>
+                                    <td>978-1-234-56789-0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function downloadSample() {
+    // Create sample CSV data
+    const sampleData = [
+        ['sku', 'name', 'description', 'price', 'stock_quantity', 'low_stock_threshold', 'category', 'author', 'publisher', 'isbn'],
+        ['BOOK001', 'The Great Gatsby', 'Classic American novel', '12.99', '50', '10', 'Fiction', 'F. Scott Fitzgerald', 'Scribner', '978-0-7432-7356-5'],
+        ['BOOK002', 'Python Programming', 'Learn Python from scratch', '29.99', '25', '5', 'Programming', 'John Smith', 'Tech Books Inc', '978-1-234-56789-0'],
+        ['BOOK003', 'To Kill a Mockingbird', 'Timeless classic', '14.99', '35', '8', 'Fiction', 'Harper Lee', 'Harper Perennial', '978-0-06-112008-4']
+    ];
+    
+    // Convert to CSV
+    const csvContent = sampleData.map(row => row.join(',')).join('\n');
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = 'sample_inventory.csv';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+}
+
+// File validation
+document.getElementById('file').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const allowedTypes = ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        
+        if (!['csv', 'xls', 'xlsx'].includes(fileExtension)) {
+            alert('Please select a CSV or Excel file.');
+            this.value = '';
+            return;
+        }
+        
+        // Check file size (10MB limit)
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size must be less than 10MB.');
+            this.value = '';
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

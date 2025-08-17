@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Add Customer - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-plus"></i> Add New Customer</h1>
+        <a href="{{ url_for('customers.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Customers
+        </a>
+    </div>
+    
+    <form method="POST">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user"></i> Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Input Method Toggle -->
+                        <div class="mb-4">
+                            <div class="btn-group" role="group" aria-label="Input method">
+                                <input type="radio" class="btn-check" name="input_method" id="text_input" value="text" checked>
+                                <label class="btn btn-outline-primary" for="text_input">
+                                    <i class="fas fa-paste"></i> Paste Customer Data
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="input_method" id="form_input" value="form">
+                                <label class="btn btn-outline-primary" for="form_input">
+                                    <i class="fas fa-keyboard"></i> Manual Entry
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Text Input Method -->
+                        <div id="textInputSection">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Easy Entry:</strong> Simply paste the complete customer information below. 
+                                The system will automatically parse names, addresses, email addresses, and phone numbers.
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="customer_text" class="form-label">Customer Information</label>
+                                <textarea class="form-control" name="customer_text" id="customer_text" rows="8" 
+                                          placeholder="John Smith&#10;john.smith@example.com&#10;(555) 123-4567&#10;123 Main Street&#10;Apt 2B&#10;New York, NY 10001&#10;United States"></textarea>
+                                <div class="form-text">
+                                    Paste complete customer information including name, email, phone, and full address.
+                                    Each piece of information can be on a separate line.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Form Input Method -->
+                        <div id="formInputSection" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">Full Name *</label>
+                                        <input type="text" class="form-control" name="name" id="name" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" name="email" id="email">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" name="phone" id="phone">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            <h6><i class="fas fa-map-marker-alt"></i> Address Information</h6>
+                            
+                            <div class="mb-3">
+                                <label for="address_line1" class="form-label">Address Line 1</label>
+                                <input type="text" class="form-control" name="address_line1" id="address_line1">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="address_line2" class="form-label">Address Line 2</label>
+                                <input type="text" class="form-control" name="address_line2" id="address_line2">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="city" class="form-label">City</label>
+                                        <input type="text" class="form-control" name="city" id="city">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="state" class="form-label">State/Province</label>
+                                        <input type="text" class="form-control" name="state" id="state">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="postal_code" class="form-label">Postal Code</label>
+                                        <input type="text" class="form-control" name="postal_code" id="postal_code">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="country" class="form-label">Country</label>
+                                <input type="text" class="form-control" name="country" id="country" value="USA">
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Add Customer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Tips and Examples -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-lightbulb"></i> Quick Tips</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <strong>Recommended:</strong> Use the paste method for fastest entry. Just copy customer information from emails, orders, or other sources.
+                        </div>
+                        
+                        <h6>Text Entry Examples:</h6>
+                        <small class="text-muted">
+                            <strong>Simple format:</strong><br>
+                            John Smith<br>
+                            john@email.com<br>
+                            555-123-4567<br>
+                            123 Main St<br>
+                            New York, NY 10001<br><br>
+                            
+                            <strong>Mixed format:</strong><br>
+                            Jane Doe &lt;jane@company.com&gt;<br>
+                            Phone: (555) 987-6543<br>
+                            456 Oak Avenue, Suite 200<br>
+                            Los Angeles, CA 90210<br>
+                            USA
+                        </small>
+                    </div>
+                </div>
+                
+                <!-- Preview -->
+                <div class="card mt-3" id="previewCard" style="display: none;">
+                    <div class="card-header">
+                        <h6><i class="fas fa-eye"></i> Preview</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="previewContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Toggle between input methods
+document.querySelectorAll('input[name="input_method"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const textSection = document.getElementById('textInputSection');
+        const formSection = document.getElementById('formInputSection');
+        
+        if (this.value === 'text') {
+            textSection.style.display = 'block';
+            formSection.style.display = 'none';
+            // Clear form inputs
+            document.querySelector('#formInputSection input[required]').removeAttribute('required');
+            document.getElementById('customer_text').setAttribute('required', '');
+        } else {
+            textSection.style.display = 'none';
+            formSection.style.display = 'block';
+            // Set name as required for form input
+            document.getElementById('customer_text').removeAttribute('required');
+            document.getElementById('name').setAttribute('required', '');
+        }
+    });
+});
+
+// Preview functionality for text input
+document.getElementById('customer_text').addEventListener('input', function() {
+    const text = this.value.trim();
+    const previewCard = document.getElementById('previewCard');
+    const previewContent = document.getElementById('previewContent');
+    
+    if (text.length > 10) {
+        // Simple parsing preview
+        const lines = text.split('\n').filter(line => line.trim());
+        let preview = '<small class="text-muted">';
+        
+        if (lines.length > 0) {
+            preview += '<strong>Name:</strong> ' + lines[0] + '<br>';
+        }
+        
+        // Look for email
+        const emailMatch = text.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/);
+        if (emailMatch) {
+            preview += '<strong>Email:</strong> ' + emailMatch[0] + '<br>';
+        }
+        
+        // Look for phone
+        const phoneMatch = text.match(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
+        if (phoneMatch) {
+            preview += '<strong>Phone:</strong> ' + phoneMatch[0] + '<br>';
+        }
+        
+        preview += '</small>';
+        previewContent.innerHTML = preview;
+        previewCard.style.display = 'block';
+    } else {
+        previewCard.style.display = 'none';
+    }
+});
+
+// Auto-format phone number in manual form
+document.getElementById('phone').addEventListener('input', function() {
+    let value = this.value.replace(/\D/g, '');
+    if (value.length >= 10) {
+        value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+    }
+    this.value = value;
+});
+</script>
+{% endblock %}

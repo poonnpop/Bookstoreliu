@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Create Order - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-plus"></i> Create New Order</h1>
+        <a href="{{ url_for('orders.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Orders
+        </a>
+    </div>
+    
+    <form method="POST" id="orderForm">
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Customer Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user"></i> Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Customer Selection</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <select class="form-select" name="customer_id" id="existingCustomer">
+                                        <option value="">Select Existing Customer</option>
+                                        {% for customer in customers %}
+                                        <option value="{{ customer.id }}">{{ customer.name }} - {{ customer.email }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-outline-primary" onclick="toggleCustomerInput()">
+                                        <i class="fas fa-plus"></i> New Customer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="newCustomerSection" style="display: none;">
+                            <div class="alert alert-info">
+                                <strong>Paste customer information:</strong> You can paste complete customer data (name, address, email, phone) in the text area below.
+                            </div>
+                            <div class="mb-3">
+                                <label for="customer_text" class="form-label">Customer Data (Copy & Paste)</label>
+                                <textarea class="form-control" name="customer_text" id="customer_text" rows="6" 
+                                          placeholder="John Doe&#10;john@example.com&#10;555-123-4567&#10;123 Main Street&#10;Anytown, NY 12345"></textarea>
+                                <div class="form-text">Paste customer information including name, address, email, and phone. The system will automatically parse the data.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Items -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-shopping-cart"></i> Order Items</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="orderItems">
+                            <div class="order-item-row mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product</label>
+                                        <select class="form-select product-select" name="product_id[]" onchange="updatePrice(this)">
+                                            <option value="">Select Product</option>
+                                            {% for product in products %}
+                                            <option value="{{ product.id }}" data-price="{{ product.price }}" data-stock="{{ product.available_quantity }}">
+                                                {{ product.name }} ({{ product.sku }}) - ${{ "%.2f"|format(product.price) }} - Stock: {{ product.available_quantity }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Quantity</label>
+                                        <input type="number" class="form-control quantity-input" name="quantity[]" min="1" onchange="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Unit Price</label>
+                                        <input type="text" class="form-control unit-price" readonly>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label">&nbsp;</label>
+                                        <button type="button" class="btn btn-outline-danger btn-sm d-block" onclick="removeOrderItem(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-outline-primary" onclick="addOrderItem()">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Order Summary -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-calculator"></i> Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="shipping_cost" class="form-label">Shipping Cost</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" name="shipping_cost" id="shipping_cost" 
+                                       step="0.01" value="0.00" onchange="calculateTotal()">
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Shipping:</span>
+                            <span id="shipping">$0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong id="total">$0.00</strong>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Create Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleCustomerInput() {
+    const newSection = document.getElementById('newCustomerSection');
+    const existingSelect = document.getElementById('existingCustomer');
+    
+    if (newSection.style.display === 'none') {
+        newSection.style.display = 'block';
+        existingSelect.value = '';
+    } else {
+        newSection.style.display = 'none';
+        document.getElementById('customer_text').value = '';
+    }
+}
+
+function addOrderItem() {
+    const template = document.querySelector('.order-item-row').cloneNode(true);
+    template.querySelector('.product-select').value = '';
+    template.querySelector('.quantity-input').value = '';
+    template.querySelector('.unit-price').value = '';
+    document.getElementById('orderItems').appendChild(template);
+}
+
+function removeOrderItem(button) {
+    const orderItems = document.getElementById('orderItems');
+    if (orderItems.children.length > 1) {
+        button.closest('.order-item-row').remove();
+        calculateTotal();
+    }
+}
+
+function updatePrice(select) {
+    const row = select.closest('.order-item-row');
+    const priceInput = row.querySelector('.unit-price');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        priceInput.value = '$' + parseFloat(option.dataset.price).toFixed(2);
+    } else {
+        priceInput.value = '';
+    }
+    
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let subtotal = 0;
+    
+    document.querySelectorAll('.order-item-row').forEach(row => {
+        const select = row.querySelector('.product-select');
+        const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
+        const option = select.options[select.selectedIndex];
+        
+        if (option.value && quantity > 0) {
+            const price = parseFloat(option.dataset.price);
+            subtotal += price * quantity;
+        }
+    });
+    
+    const shipping = parseFloat(document.getElementById('shipping_cost').value) || 0;
+    const total = subtotal + shipping;
+    
+    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('shipping').textContent = '$' + shipping.toFixed(2);
+    document.getElementById('total').textContent = '$' + total.toFixed(2);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotal();
+});
+</script>
+{% endblock %}

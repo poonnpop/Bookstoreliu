@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Shipping Labels - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-print"></i> Shipping Labels</h1>
+        <div>
+            <a href="{{ url_for('shipping.generate_labels_pdf', **request.args) }}" class="btn btn-primary" target="_blank">
+                <i class="fas fa-file-pdf"></i> Generate PDF
+            </a>
+            <a href="{{ url_for('shipping.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Shipping
+            </a>
+        </div>
+    </div>
+    
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>{{ orders|length }} shipping labels</strong> ready for printing. 
+        You can generate a PDF file for batch printing or print individual labels below.
+    </div>
+    
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-md-6 col-xl-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-shipping-fast"></i> 
+                        Order {{ order.order_number }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="shipping-label">
+                        <div class="mb-3">
+                            <strong>{{ order.customer.name }}</strong><br>
+                            {% if order.customer.email %}
+                                <small class="text-muted">{{ order.customer.email }}</small><br>
+                            {% endif %}
+                            {% if order.customer.phone %}
+                                <small class="text-muted">{{ order.customer.phone }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Ship To:</strong><br>
+                            {% if order.customer.address_line1 %}
+                                {{ order.customer.address_line1 }}<br>
+                            {% endif %}
+                            {% if order.customer.address_line2 %}
+                                {{ order.customer.address_line2 }}<br>
+                            {% endif %}
+                            {% if order.customer.city or order.customer.state or order.customer.postal_code %}
+                                {{ order.customer.city }}{% if order.customer.city and order.customer.state %}, {% endif %}{{ order.customer.state }} {{ order.customer.postal_code }}<br>
+                            {% endif %}
+                            {% if order.customer.country %}
+                                {{ order.customer.country }}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted">Order Date:</small><br>
+                                <strong>{{ order.order_date.strftime('%Y-%m-%d') }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Items:</small><br>
+                                <strong>{{ order.order_items|length }} items</strong>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <small class="text-muted">Tracking Number:</small><br>
+                                {% if order.tracking_number %}
+                                    <code class="fs-6">{{ order.tracking_number }}</code>
+                                {% else %}
+                                    <span class="text-warning">Not assigned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <small class="text-muted">Contents:</small><br>
+                                {% for item in order.order_items %}
+                                    <small>{{ item.product.sku }}: {{ item.product.name }} ({{ item.quantity }})</small><br>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-grid">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="printLabel({{ order.id }})">
+                            <i class="fas fa-print"></i> Print This Label
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if orders|length == 0 %}
+    <div class="text-center py-5">
+        <i class="fas fa-print fa-5x text-muted mb-4"></i>
+        <h3>No Orders Selected</h3>
+        <p class="text-muted">Please select orders from the shipping page to generate labels.</p>
+        <a href="{{ url_for('shipping.index') }}" class="btn btn-primary">
+            <i class="fas fa-truck"></i> Go to Shipping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.shipping-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    line-height: 1.3;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    .print-label, .print-label * {
+        visibility: visible;
+    }
+    
+    .print-label {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        page-break-after: always;
+    }
+    
+    .card {
+        border: 2px solid #000;
+        margin-bottom: 20px;
+    }
+    
+    .shipping-label {
+        padding: 20px;
+        font-size: 12pt;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function printLabel(orderId) {
+    const labelElement = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (!labelElement) {
+        // Find the card containing this order
+        const cards = document.querySelectorAll('.card');
+        let targetCard = null;
+        
+        cards.forEach(card => {
+            const orderText = card.querySelector('.card-header h6').textContent;
+            if (orderText.includes('Order') && orderText.includes(orderId.toString())) {
+                targetCard = card;
+            }
+        });
+        
+        if (targetCard) {
+            targetCard.classList.add('print-label');
+            window.print();
+            targetCard.classList.remove('print-label');
+        }
+    }
+}
+
+// Print all labels when PDF button is clicked
+function printAllLabels() {
+    window.print();
+}
+
+// Add keyboard shortcut for printing
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'p') {
+        e.preventDefault();
+        printAllLabels();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Order {{ order.order_number }} - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-edit"></i> Edit Order {{ order.order_number }}</h1>
+        <div>
+            <a href="{{ url_for('orders.view', id=order.id) }}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> View Order
+            </a>
+            <a href="{{ url_for('orders.index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+    
+    <form method="POST">
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Order Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle"></i> Order Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" name="status" id="status" required>
+                                    <option value="pending" {{ 'selected' if order.status == 'pending' }}>Pending</option>
+                                    <option value="confirmed" {{ 'selected' if order.status == 'confirmed' }}>Confirmed</option>
+                                    <option value="shipped" {{ 'selected' if order.status == 'shipped' }}>Shipped</option>
+                                    <option value="delivered" {{ 'selected' if order.status == 'delivered' }}>Delivered</option>
+                                    <option value="cancelled" {{ 'selected' if order.status == 'cancelled' }}>Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="tracking_number" class="form-label">Tracking Number</label>
+                                <input type="text" class="form-control" name="tracking_number" id="tracking_number" 
+                                       value="{{ order.tracking_number or '' }}" placeholder="Enter tracking number">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shipping Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-truck"></i> Shipping Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="shipping_cost" class="form-label">Shipping Cost</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" name="shipping_cost" id="shipping_cost" 
+                                           step="0.01" value="{{ order.shipping_cost or 0 }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Shipping Dates</label>
+                                <div class="text-muted">
+                                    <small>
+                                        {% if order.shipped_date %}
+                                            Shipped: {{ order.shipped_date.strftime('%Y-%m-%d %H:%M') }}<br>
+                                        {% endif %}
+                                        {% if order.delivered_date %}
+                                            Delivered: {{ order.delivered_date.strftime('%Y-%m-%d %H:%M') }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" id="notes" rows="3" 
+                                      placeholder="Add any notes about this order...">{{ order.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- Customer Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user"></i> Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>{{ order.customer.name }}</strong></p>
+                        {% if order.customer.email %}
+                            <p><i class="fas fa-envelope"></i> {{ order.customer.email }}</p>
+                        {% endif %}
+                        {% if order.customer.phone %}
+                            <p><i class="fas fa-phone"></i> {{ order.customer.phone }}</p>
+                        {% endif %}
+                        
+                        <hr>
+                        
+                        <p><strong>Shipping Address:</strong></p>
+                        {% if order.customer.address_line1 %}
+                            <p class="mb-1">{{ order.customer.address_line1 }}</p>
+                        {% endif %}
+                        {% if order.customer.address_line2 %}
+                            <p class="mb-1">{{ order.customer.address_line2 }}</p>
+                        {% endif %}
+                        {% if order.customer.city or order.customer.state or order.customer.postal_code %}
+                            <p class="mb-1">
+                                {{ order.customer.city }}{% if order.customer.city and order.customer.state %}, {% endif %}{{ order.customer.state }} {{ order.customer.postal_code }}
+                            </p>
+                        {% endif %}
+                        {% if order.customer.country %}
+                            <p class="mb-1">{{ order.customer.country }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-calculator"></i> Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        {% set subtotal = order.total_amount - order.shipping_cost %}
+                        <div class="d-flex justify-content-between">
+                            <span>Subtotal:</span>
+                            <span>${{ "%.2f"|format(subtotal) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Shipping:</span>
+                            <span>${{ "%.2f"|format(order.shipping_cost) }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs"></i> Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if order.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('orders.confirm', id=order.id) }}" class="mb-2"
+                                  onsubmit="return confirm('Confirm this order and deduct inventory?')">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-check"></i> Confirm Order
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('shipping.labels', order_ids=[order.id]) }}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-print"></i> Generate Shipping Label
+                        </a>
+                        
+                        <a href="{{ url_for('orders.view', id=order.id) }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-eye"></i> View Full Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Import Tracking Numbers - BookflowAdmin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-upload"></i> Import Tracking Numbers</h1>
+        <a href="{{ url_for('shipping.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Shipping
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-csv"></i> Upload CSV/Excel File</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select File</label>
+                            <input type="file" class="form-control" name="file" id="file" 
+                                   accept=".csv,.xlsx,.xls" required>
+                            <div class="form-text">
+                                Accepted formats: CSV, Excel (.xlsx, .xls)
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Important:</strong> The file must contain columns named 'order_number' and 'tracking_number'. 
+                            Orders will be automatically marked as shipped when tracking numbers are imported.
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Import Tracking Numbers
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Import Instructions</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Required Columns:</strong></p>
+                    <ul class="small">
+                        <li><code>order_number</code> - Order number (e.g., ORD-20250817-1234)</li>
+                        <li><code>tracking_number</code> - Carrier tracking number</li>
+                    </ul>
+                    
+                    <p><strong>What happens:</strong></p>
+                    <ul class="small">
+                        <li>Tracking numbers are added to orders</li>
+                        <li>Confirmed orders are marked as shipped</li>
+                        <li>Shipped date is automatically set</li>
+                        <li>Invalid orders are reported</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-download"></i> Sample Files</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('shipping.export_addresses') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download"></i> Export Current Orders
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadSample()">
+                            <i class="fas fa-file-csv"></i> Download Sample CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-table"></i> Sample CSV Format</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>order_number</th>
+                                    <th>tracking_number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ORD-20250817-1234</td>
+                                    <td>1Z999AA1234567890</td>
+                                </tr>
+                                <tr>
+                                    <td>ORD-20250817-1235</td>
+                                    <td>TRK123456789</td>
+                                </tr>
+                                <tr>
+                                    <td>ORD-20250817-1236</td>
+                                    <td>FEDEX987654321</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function downloadSample() {
+    // Create sample CSV data
+    const sampleData = [
+        ['order_number', 'tracking_number'],
+        ['ORD-20250817-1234', '1Z999AA1234567890'],
+        ['ORD-20250817-1235', 'TRK123456789'],
+        ['ORD-20250817-1236', 'FEDEX987654321']
+    ];
+    
+    // Convert to CSV
+    const csvContent = sampleData.map(row => row.join(',')).join('\n');
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = 'sample_tracking_import.csv';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+}
+
+// File validation
+document.getElementById('file').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const allowedTypes = ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        
+        if (!['csv', 'xls', 'xlsx'].includes(fileExtension)) {
+            alert('Please select a CSV or Excel file.');
+            this.value = '';
+            return;
+        }
+        
+        // Check file size (10MB limit)
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size must be less than 10MB.');
+            this.value = '';
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}
